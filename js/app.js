@@ -14,7 +14,7 @@ import {
 import { $, $$, esc, toast } from './util.js';
 import { renderClasses } from './views/classes.js';
 import { renderDay } from './views/day.js';
-import { renderSettings } from './views/settings.js';
+import { lsRow, renderSettings } from './views/settings.js';
 import { renderTasks } from './views/tasks.js';
 import { renderToday } from './views/today.js';
 import { renderWeek } from './views/week.js';
@@ -241,6 +241,11 @@ const ACTIONS = {
     await askAI(el.dataset.text);
   },
   'ai-example': (el) => askAI(el.dataset.text),
+  'ls-add-row': (el) => {
+    const rows = el.closest('fieldset').querySelector('.ls-rows');
+    rows.insertAdjacentHTML('beforeend', lsRow(rows.children.length));
+    rows.lastElementChild.querySelector('input')?.focus();
+  },
   'ai-apply': () => applyAI(),
   'ai-skip': () => skipAI(),
   'ai-new': () => newChat(),

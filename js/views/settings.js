@@ -103,27 +103,28 @@ function termCard() {
   );
 }
 
+/** One Learning Suite class: its name and its schedule link. */
+export const lsRow = (n, f = {}) => `<div class="ls-row">
+        <input type="text" name="ls_name_${n}" value="${esc(f.name || '')}" placeholder="Class, like REL A 121" aria-label="Learning Suite class ${n + 1}">
+        <input type="url" name="ls_url_${n}" value="${esc(f.url || '')}" placeholder="Its Learning Suite link" aria-label="Learning Suite link ${n + 1}" spellcheck="false">
+      </div>`;
+
 function connectionsCard(cloud) {
   const i = state.integrations || {};
   const feed = cloud ? store.calendarUrl(i) : '';
   const last = i.last_sync_at ? `Last checked ${fmtDate(new Date(i.last_sync_at))}, ${fmtTime(new Date(i.last_sync_at))}${i.last_sync_status ? `: ${i.last_sync_status}` : ''}` : '';
-  // Saved Learning Suite classes, plus two empty rows for more.
-  const ls = [...(i.learning_suite_feeds || []).filter((f) => f?.url), {}, {}];
-  const lsRows = ls
-    .map(
-      (f, n) => `<div class="ls-row">
-        <input type="text" name="ls_name_${n}" value="${esc(f.name || '')}" placeholder="Class, like REL A 121" aria-label="Learning Suite class ${n + 1}">
-        <input type="url" name="ls_url_${n}" value="${esc(f.url || '')}" placeholder="Its Learning Suite link" aria-label="Learning Suite link ${n + 1}" spellcheck="false">
-      </div>`,
-    )
-    .join('');
+  // Saved Learning Suite classes, plus empty rows for more (and a button that adds rows).
+  const saved = (i.learning_suite_feeds || []).filter((f) => f?.url);
+  const ls = [...saved, ...(saved.length ? [{}] : [{}, {}])];
+  const lsRows = ls.map((f, n) => lsRow(n, f)).join('');
   return section(
     'Calendars and courses',
     `<form data-form="connections" class="stack-sm">
       <label class="field"><span>Canvas calendar feed</span><input type="url" name="canvas_feed_url" value="${esc(i.canvas_feed_url || '')}" placeholder="https://…/feeds/calendars/….ics" spellcheck="false"></label>
       <p class="hint">In Canvas, open <em>Calendar</em> and choose <em>Calendar Feed</em> (bottom right). Classes you haven't added yet appear on their own.</p>
-      <fieldset class="field"><legend>Learning Suite, one link per class</legend>${lsRows}</fieldset>
-      <p class="hint">In Learning Suite, open a class, go to <em>Schedule</em>, choose <em>Get iCalendar Feed</em>, and copy the link. Learning Suite updates it once a day. Save to get more empty rows.</p>
+      <fieldset class="field"><legend>Learning Suite, one link per class</legend><div class="ls-rows">${lsRows}</div>
+        <button class="btn small ls-add" type="button" data-action="ls-add-row">+ Add another class</button></fieldset>
+      <p class="hint">In Learning Suite, open a class, go to <em>Schedule</em>, choose <em>Get iCalendar Feed</em>, and copy the link. Learning Suite updates it once a day.</p>
       <label class="field"><span>Outlook calendar (published ICS link)</span><input type="url" name="outlook_feed_url" value="${esc(i.outlook_feed_url || '')}" placeholder="https://outlook.office365.com/owa/calendar/…/calendar.ics" spellcheck="false"></label>
       <p class="hint">In Outlook on the web: <em>Settings → Calendar → Shared calendars → Publish a calendar</em>. Pick your calendar and <em>Can view all details</em>, then copy the ICS link.</p>
       <label class="field"><span>Google Calendar (secret iCal address)</span><input type="url" name="google_feed_url" value="${esc(i.google_feed_url || '')}" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" spellcheck="false"></label>

@@ -1,10 +1,27 @@
 // Service worker registration and push-notification subscription.
 import { VAPID_PUBLIC_KEY } from './config.js';
+import { toast } from './util.js';
 
 export async function registerSW() {
   if (!('serviceWorker' in navigator)) return null;
+  // When a new version of the app takes over, reload once so you see it right away
+  // (unless you're typing, then ask first). The first install doesn't need a reload.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    if (document.activeElement?.matches?.('input, textarea, select')) {
+      toast('A new version of the dashboard is ready.', { action: 'Reload', onAction: () => location.reload(), ms: 15000 });
+    } else location.reload();
+  });
   try {
-    return await navigator.serviceWorker.register('sw.js');
+    const reg = await navigator.serviceWorker.register('sw.js');
+    // A Home Screen app can stay open for days: check for a new version whenever it comes back.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+    return reg;
   } catch (err) {
     console.warn('Service worker not registered', err);
     return null;

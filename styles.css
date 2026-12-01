@@ -581,6 +581,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 18
 .ls-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; }
 .ls-row + .ls-row { margin-top: 6px; }
 .feed-how { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.ls-add { justify-self: start; margin-top: 8px; }
 @media (max-width: 520px) { .ls-row { grid-template-columns: 1fr; } .ls-row + .ls-row { margin-top: 12px; } }
 .form-error { color: var(--overdue); font-weight: 650; }
 
@@ -642,12 +643,12 @@ dialog::backdrop { background: rgb(35 25 55 / 0.36); -webkit-backdrop-filter: bl
 .toast {
   position: fixed; left: 50%; bottom: calc(24px + var(--tabbar-h) + env(safe-area-inset-bottom)); z-index: 60;
   transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-  display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px);
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 32px);
   padding: 11px 16px; border-radius: 16px; background: #2e2840; color: #fff; box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
   transition: opacity 0.2s, transform 0.2s; font-weight: 600;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-.toast button { border: 0; background: rgb(255 255 255 / 0.15); color: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 700; cursor: pointer; }
+.toast button { flex: none; border: 0; background: rgb(255 255 255 / 0.15); color: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 700; cursor: pointer; }
 :root[data-theme="dark"] .toast { background: #f1ecf7; color: #221a33; }
 :root[data-theme="dark"] .toast button { background: rgb(0 0 0 / 0.1); color: #221a33; }
 

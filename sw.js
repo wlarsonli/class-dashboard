@@ -1,6 +1,6 @@
 // Service worker: keeps the app usable offline and shows push notifications.
 // Bump VERSION whenever app files change so phones pick up the new version.
-const VERSION = 'class-dashboard-v7';
+const VERSION = 'class-dashboard-v8';
 const SHELL = [
   './',
   'index.html',
@@ -53,11 +53,14 @@ self.addEventListener('activate', (event) => {
 });
 
 // Network first, so you always get the newest version when online; the cache is the offline fallback.
+// App files are re-checked with the server every time (GitHub Pages would otherwise let the browser
+// reuse them for 10 minutes after an update, mixing old and new files).
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  const fresh = event.request.mode === 'navigate' ? fetch(event.request) : fetch(event.request, { cache: 'no-cache' });
   event.respondWith(
-    fetch(event.request)
+    fresh
       .then((res) => {
         if (res.ok) {
           const copy = res.clone();
