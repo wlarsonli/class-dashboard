@@ -25,6 +25,9 @@ const NAV_OF = { day: 'plan', week: 'plan' };
 const main = document.getElementById('view');
 const modal = document.getElementById('modal');
 const drafts = { 'quick-input': '', 'ask-input': '', 'ai-input': '' };
+// Links you've typed in Settings but not saved yet. The page redraws itself now and then
+// (background refreshes, syncs), and this puts what you typed back instead of losing it.
+let linkDraft = null;
 let pendingRender = false;
 
 const viewFromHash = () => {
@@ -80,6 +83,39 @@ function updatePreview(input) {
 }
 
 /** Enter in either box: a plan change goes to the planner, anything else becomes a task. */
+/** Saves the links form. Returns whether it saved, and a note about Learning Suite classes left without a link. */
+async function saveLinks(fd) {
+  const ls = [];
+  const noLink = [];
+  for (let i = 0; fd.has(`ls_url_${i}`); i++) {
+    const url = String(fd.get(`ls_url_${i}`) || '').trim();
+    const name = String(fd.get(`ls_name_${i}`) || '').trim();
+    if (url) ls.push({ name: name || `Learning Suite course ${ls.length + 1}`, url });
+    else if (name) noLink.push(name);
+  }
+  const ok = await saveIntegrations({
+    canvas_feed_url: String(fd.get('canvas_feed_url') || '').trim(),
+    outlook_feed_url: String(fd.get('outlook_feed_url') || '').trim(),
+    google_feed_url: String(fd.get('google_feed_url') || '').trim(),
+    learning_suite_feeds: ls,
+  });
+  if (!ok) return { ok, note: '' }; // keep what you typed so you can try again
+  linkDraft = null;
+  const n = noLink.length;
+  return { ok, note: n ? `${noLink.join(', ')} ${n === 1 ? "doesn't" : "don't"} have a link yet, so ${n === 1 ? "it wasn't" : "they weren't"} saved.` : '' };
+}
+
+async function syncNow(prefix = '') {
+  toast(`${prefix ? `${prefix} ` : ''}Checking your calendars…`);
+  try {
+    const r = await store.invoke('sync', {});
+    await refresh();
+    toast(r?.summary || 'Synced.', { ms: 8000 });
+  } catch (err) {
+    toast(`Couldn't sync: ${err.message || err}`);
+  }
+}
+
 async function submitText(text, { box }) {
   const cmd = interpret(text, { state, date: viewedDate() });
   if (!cmd) return;
@@ -139,6 +175,19 @@ function render() {
     if (el && text) {
       el.value = text;
       updatePreview(el);
+    }
+  }
+  const links = linkDraft && main.querySelector('form[data-form="connections"]');
+  if (links) {
+    for (const [name, value] of Object.entries(linkDraft)) {
+      let field = links.elements.namedItem(name);
+      const ls = /^ls_(?:name|url)_(\d+)$/.exec(name);
+      if (!field && ls) {
+        const rows = links.querySelector('.ls-rows');
+        while (rows.children.length <= Number(ls[1])) rows.insertAdjacentHTML('beforeend', lsRow(rows.children.length));
+        field = links.elements.namedItem(name);
+      }
+      if (field) field.value = value;
     }
   }
   if (focusId) {
@@ -300,11 +349,11 @@ const ACTIONS = {
     await store.invoke('notify', { test: true });
     toast('Test sent. It should show up in a few seconds.');
   },
-  'sync-now': async () => {
-    toast('Checking your calendars…');
-    const r = await store.invoke('sync', {});
-    await refresh();
-    toast(r?.summary || 'Synced.');
+  'sync-now': async (el) => {
+    // Links you typed but didn't save yet get saved first, so the sync uses them.
+    const form = el.closest('form[data-form="connections"]');
+    if (form && linkDraft && !(await saveLinks(new FormData(form))).ok) return;
+    await syncNow();
   },
   'sign-out': async () => {
     await store.signOut();
@@ -409,19 +458,10 @@ const FORMS = {
     toast('Term dates saved.');
   },
   async connections(fd) {
-    const ls = [];
-    for (let i = 0; fd.has(`ls_url_${i}`); i++) {
-      const url = String(fd.get(`ls_url_${i}`) || '').trim();
-      const name = String(fd.get(`ls_name_${i}`) || '').trim();
-      if (url) ls.push({ name: name || `Learning Suite course ${ls.length + 1}`, url });
-    }
-    await saveIntegrations({
-      canvas_feed_url: String(fd.get('canvas_feed_url') || '').trim(),
-      outlook_feed_url: String(fd.get('outlook_feed_url') || '').trim(),
-      google_feed_url: String(fd.get('google_feed_url') || '').trim(),
-      learning_suite_feeds: ls,
-    });
-    toast('Links saved. Tap Sync now to pull them in.');
+    const { ok, note } = await saveLinks(fd);
+    if (!ok) return;
+    if (store.mode === 'cloud') await syncNow(note ? `Saved. ${note}` : 'Links saved.');
+    else toast(note || 'Links saved.');
   },
 };
 
@@ -439,6 +479,8 @@ document.addEventListener('submit', async (e) => {
 
 document.addEventListener('input', (e) => {
   const t = e.target;
+  const links = t.closest?.('form[data-form="connections"]');
+  if (links) linkDraft = Object.fromEntries(new FormData(links));
   if (t.id === 'quick-input' || t.id === 'ask-input' || t.id === 'ai-input') {
     drafts[t.id] = t.value;
     updatePreview(t);

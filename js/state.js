@@ -933,10 +933,14 @@ export async function saveSettings(patch) {
   rerender();
 }
 
+/** Saves links. Returns false if they couldn't be saved (you'll have seen why in a toast). */
 export async function saveIntegrations(patch) {
+  const before = state.integrations;
   state.integrations = { ...state.integrations, ...patch };
-  await persist(() => store.saveIntegrations(patch));
+  const ok = await persist(() => store.saveIntegrations(patch));
+  if (!ok) state.integrations = before;
   rerender();
+  return ok;
 }
 
 export function exportData() {
