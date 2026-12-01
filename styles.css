@@ -64,45 +64,8 @@
   color-scheme: dark;
 }
 
-/* Pink color scheme (Settings → Appearance → Color). Each person's choice. */
-:root[data-palette="pink"] {
-  --bg: #fdf6f8;
-  --bg-glow-1: #fde2ee;
-  --bg-glow-2: #fde9dd;
-  --surface: #ffffff;
-  --surface-2: #fbf0f4;
-  --surface-3: #fcebf2;
-  --text: #33262e;
-  --muted: #745e6b;
-  --faint: #a38f9b;
-  --line: #f2e2e8;
-  --accent: #d6578f;
-  --accent-ink: #9c2a5c;
-  --accent-soft: #fde6f0;
-  --ink-base: #2e1a26;
-  --bar-1: #f5b3cf;
-  --shadow: 0 1px 2px rgb(110 40 70 / 0.05), 0 8px 24px rgb(110 40 70 / 0.06);
-}
-:root[data-theme="dark"][data-palette="pink"] {
-  --bg: #211820;
-  --bg-glow-1: #3d2232;
-  --bg-glow-2: #33242a;
-  --surface: #2a2029;
-  --surface-2: #33252f;
-  --surface-3: #3a2735;
-  --text: #f7ecf2;
-  --muted: #c9b0bf;
-  --faint: #9a8391;
-  --line: #47323f;
-  --accent: #f4a6c8;
-  --accent-ink: #ffd9ea;
-  --accent-soft: #4b2a3e;
-  --ink-base: #ffffff;
-  --bar-1: #c9709a;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
-}
-
-/* Bright pink: the same idea, with hot-pink buttons and highlights. */
+/* Color schemes (Settings → Appearance → Color), each person's own choice.
+   Pink highlights: hot-pink buttons and highlights on a pale pink page. */
 :root[data-palette="bright-pink"] {
   --bg: #fff5f9;
   --bg-glow-1: #ffd3e7;
@@ -138,6 +101,28 @@
   --ink-base: #ffffff;
   --bar-1: #ff5fa8;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+}
+
+/* Super pink: the whole page is bright pink. It keeps this bright look even when your device is in dark mode. */
+:root[data-palette="super-pink"] {
+  --bg: #ff7eb9;
+  --bg-glow-1: #ff4fa3;
+  --bg-glow-2: #ffb0d6;
+  --surface: #ffe6f2;
+  --surface-2: #ffd3e8;
+  --surface-3: #ffc4e0;
+  --text: #3b0a24;
+  --muted: #7a2a52;
+  --faint: #a8507d;
+  --line: #ffb3d6;
+  --accent: #e0006f;
+  --accent-ink: #7d003b;
+  --accent-soft: #ffd0e7;
+  --ink-base: #3b0a24;
+  --bar-1: #ff3d9a;
+  --bar-2: #ffb3d6;
+  --shadow: 0 1px 2px rgb(140 0 70 / 0.12), 0 8px 24px rgb(140 0 70 / 0.16);
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }

@@ -167,13 +167,14 @@ function dataCard(cloud) {
 
 function appearanceCard() {
   const t = state.settings.theme;
-  const c = state.settings.palette || 'lavender';
+  const c = state.settings.palette === 'pink' ? 'bright-pink' : state.settings.palette || 'lavender';
   const opt = (cur) => (v, l) => `<option value="${v}"${cur === v ? ' selected' : ''}>${l}</option>`;
   return section(
     'Appearance',
     `<div class="stack-sm">
       <label class="field inline"><span>Theme</span><select data-setting="theme">${opt(t)('auto', 'Match my device')}${opt(t)('light', 'Light')}${opt(t)('dark', 'Dark')}</select></label>
-      <label class="field inline"><span>Color</span><select data-setting="palette">${opt(c)('lavender', 'Lavender')}${opt(c)('pink', 'Pink')}${opt(c)('bright-pink', 'Bright pink')}</select></label>
+      <label class="field inline"><span>Color</span><select data-setting="palette">${opt(c)('lavender', 'Lavender')}${opt(c)('bright-pink', 'Pink highlights')}${opt(c)('super-pink', 'Super pink')}</select></label>
+      ${c === 'super-pink' ? '<p class="hint">Super pink stays bright even when your device is in dark mode.</p>' : ''}
     </div>`,
   );
 }
