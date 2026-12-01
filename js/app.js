@@ -49,6 +49,17 @@ function applyTheme() {
   if (palette === 'lavender') delete document.documentElement.dataset.palette;
   else document.documentElement.dataset.palette = palette;
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', PALETTES[palette][dark ? 1 : 0]);
+  // The pink color schemes get the bright pink logo: in the header, on the browser tab, and on the
+  // Home Screen (an iPhone takes the icon when you add the app, so pick the color first).
+  const pink = palette !== 'lavender' ? '-pink' : '';
+  const set = (sel, attr, value) => {
+    const el = document.querySelector(sel);
+    if (el && el.getAttribute(attr) !== value) el.setAttribute(attr, value);
+  };
+  set('.brand img', 'src', `icons/icon${pink}.svg`);
+  set('link[rel=icon]', 'href', `icons/icon${pink}.svg`);
+  set('link[rel=apple-touch-icon]', 'href', `icons/apple-touch-icon${pink}.png`);
+  set('link[rel=manifest]', 'href', pink ? 'manifest-pink.webmanifest' : 'manifest.webmanifest');
 }
 
 // While you're typing in a settings field, background refreshes wait instead of redrawing the page.

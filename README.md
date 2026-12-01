@@ -57,7 +57,8 @@ in with their own account and sees only their own classes and tasks (see **Addin
   - **Outlook** (published ICS link) and **Google Calendar** (secret iCal address): busy times the planner
     works around.
 - **Appearance:** light or dark, and a color scheme chosen per person: Lavender, Pink highlights, or Super
-  pink (the whole page bright pink, which stays bright even in dark mode).
+  pink (the whole page bright pink, which stays bright even in dark mode). The pink schemes also get a
+  bright pink app logo; on an iPhone, pick the color before adding the app to the Home Screen.
 - **Background jobs:**
   - A sync of every connection above every 15 minutes. The app also syncs when you open it.
   - A 7:30 am rundown that includes today's work blocks and their times.
