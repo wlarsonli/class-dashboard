@@ -18,7 +18,7 @@ export function defaultSettings() {
     feed: { events: true, work: true }, // what the Outlook calendar link shows besides deadlines
     planner_version: 0,
     theme: 'auto',
-    palette: 'lavender', // the color scheme: 'lavender' or 'pink'
+    palette: 'lavender', // the color scheme: 'lavender', 'pink', or 'bright-pink'
     timezone: 'America/Chicago', // kept in step with your device, so alerts and feeds use your local time
   };
 }

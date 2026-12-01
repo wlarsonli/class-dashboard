@@ -173,7 +173,7 @@ function appearanceCard() {
     'Appearance',
     `<div class="stack-sm">
       <label class="field inline"><span>Theme</span><select data-setting="theme">${opt(t)('auto', 'Match my device')}${opt(t)('light', 'Light')}${opt(t)('dark', 'Dark')}</select></label>
-      <label class="field inline"><span>Color</span><select data-setting="palette">${opt(c)('lavender', 'Lavender')}${opt(c)('pink', 'Pink')}</select></label>
+      <label class="field inline"><span>Color</span><select data-setting="palette">${opt(c)('lavender', 'Lavender')}${opt(c)('pink', 'Pink')}${opt(c)('bright-pink', 'Bright pink')}</select></label>
     </div>`,
   );
 }

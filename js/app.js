@@ -38,11 +38,13 @@ const viewFromHash = () => {
 function applyTheme() {
   const pref = state.settings.theme || 'auto';
   const dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  const pink = state.settings.palette === 'pink';
+  // Color scheme: lavender (the default), pink, or bright pink. The browser bar matches the page.
+  const BAR = { lavender: ['#fbf7f3', '#1d1a26'], pink: ['#fdf6f8', '#211820'], 'bright-pink': ['#fff5f9', '#22121b'] };
+  const palette = BAR[state.settings.palette] ? state.settings.palette : 'lavender';
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  if (pink) document.documentElement.dataset.palette = 'pink';
-  else delete document.documentElement.dataset.palette;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? (pink ? '#211820' : '#1d1a26') : pink ? '#fdf6f8' : '#fbf7f3');
+  if (palette === 'lavender') delete document.documentElement.dataset.palette;
+  else document.documentElement.dataset.palette = palette;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', BAR[palette][dark ? 1 : 0]);
 }
 
 // While you're typing in a settings field, background refreshes wait instead of redrawing the page.

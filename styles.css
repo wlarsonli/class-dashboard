@@ -102,6 +102,44 @@
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
 }
 
+/* Bright pink: the same idea, with hot-pink buttons and highlights. */
+:root[data-palette="bright-pink"] {
+  --bg: #fff5f9;
+  --bg-glow-1: #ffd3e7;
+  --bg-glow-2: #ffe2f0;
+  --surface: #ffffff;
+  --surface-2: #fff0f6;
+  --surface-3: #ffe6f1;
+  --text: #33202b;
+  --muted: #7a5868;
+  --faint: #a98b99;
+  --line: #fbdbe9;
+  --accent: #ec2f86;
+  --accent-ink: #b0145c;
+  --accent-soft: #ffe0ef;
+  --ink-base: #2e1424;
+  --bar-1: #ff7ab8;
+  --shadow: 0 1px 2px rgb(150 20 80 / 0.06), 0 8px 24px rgb(150 20 80 / 0.08);
+}
+:root[data-theme="dark"][data-palette="bright-pink"] {
+  --bg: #22121b;
+  --bg-glow-1: #4a1733;
+  --bg-glow-2: #3a1a2a;
+  --surface: #2c1824;
+  --surface-2: #361e2c;
+  --surface-3: #3f2133;
+  --text: #fdeef6;
+  --muted: #d6aec2;
+  --faint: #a6849a;
+  --line: #4d2a3e;
+  --accent: #ff5fa8;
+  --accent-ink: #ffd0e6;
+  --accent-soft: #5a1f3f;
+  --ink-base: #ffffff;
+  --bar-1: #ff5fa8;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 

@@ -56,7 +56,7 @@ in with their own account and sees only their own classes and tasks (see **Addin
     skipped. Learning Suite only updates these links once a day.
   - **Outlook** (published ICS link) and **Google Calendar** (secret iCal address): busy times the planner
     works around.
-- **Appearance:** light or dark, and a Lavender or Pink color scheme, chosen per person.
+- **Appearance:** light or dark, and a Lavender, Pink, or Bright pink color scheme, chosen per person.
 - **Background jobs:**
   - A sync of every connection above every 15 minutes. The app also syncs when you open it.
   - A 7:30 am rundown that includes today's work blocks and their times.
