@@ -100,8 +100,8 @@ export function renderToday() {
       if (i.kind === 'class') html = `<span class="ev-title">${esc(i.title)}</span>`;
       else if (i.kind.startsWith('work')) html = `${chip(c, { small: true })}<span class="ev-title">${esc(i.title)}</span><span class="tag">work</span>`;
       else if (i.kind === 'exam') html = `<span class="ev-title">${esc(i.title)}</span><span class="tag exam-tag">exam</span>`;
-      else if (i.kind === 'mine' || i.kind === 'tevent') html = `<span class="ev-dot mine"></span><span class="ev-title">${esc(i.title)}</span>`;
-      else html = `<span class="ev-dot${i.kind.includes('study') ? ' study' : ''}"></span><span class="ev-title">${esc(i.title)}</span>`;
+      else if (i.kind === 'mine' || i.kind === 'tevent') html = `<span class="ev-dot mine"${i.color ? ` style="background:${esc(i.color)}"` : ''}></span><span class="ev-title">${esc(i.title)}</span>`;
+      else html = `<span class="ev-dot${i.kind.includes('study') ? ' study' : ''}"${i.color && i.kind.includes('tagged') ? ` style="background:${esc(i.color)}"` : ''}></span><span class="ev-title">${esc(i.title)}</span>`;
       const where = i.kind === 'class' || i.kind === 'exam' ? i.sub : i.kind.includes('study') ? i.sub : '';
       const action = i.kind.startsWith('work')
         ? ` data-action="block" data-id="${i.id}" data-date="${i.date}" data-start="${i.start}"`

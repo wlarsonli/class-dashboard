@@ -417,7 +417,7 @@ h2.sub { font-size: 18px; margin: 28px 0 12px; }
 .day-break { font-size: 13px; font-weight: 650; color: var(--ok); background: var(--ok-bg); border-radius: 10px; padding: 4px 8px; }
 .day-break.off { color: var(--accent-ink); background: var(--accent-soft); }
 .mini-sched li.mine > span:first-child { color: var(--muted); }
-.mine-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: color-mix(in oklab, var(--mine) 35%, var(--ink-base)); cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.mine-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: color-mix(in oklab, var(--c, var(--mine)) 35%, var(--ink-base)); cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .mine-link:hover { text-decoration: underline; }
 .meter { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .meter span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
@@ -428,6 +428,7 @@ h2.sub { font-size: 18px; margin: 28px 0 12px; }
 .mini-sched li { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .mini-sched li > span:first-child { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 50px; }
 .mini-sched em { font-style: normal; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-sched em.tagged { font-weight: 650; color: color-mix(in oklab, var(--c) 40%, var(--ink-base)); }
 .day-group { display: grid; gap: 5px; }
 .day-group h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); font-weight: 800; }
 .due-chip, .session {
@@ -486,10 +487,15 @@ a.seg-link, .seg.pills a { display: inline-block; padding: 6px 13px; border-radi
 /* Your own events (and events you added as tasks) */
 .tl-item.mine, .tl-item.tevent {
   --c: var(--mine); cursor: pointer;
-  background: color-mix(in oklab, var(--mine) 42%, var(--surface)); color: color-mix(in oklab, var(--mine) 22%, var(--ink-base));
-  border-left: 5px solid color-mix(in oklab, var(--mine) 78%, var(--ink-base) 18%);
+  background: color-mix(in oklab, var(--c) 42%, var(--surface)); color: color-mix(in oklab, var(--c) 22%, var(--ink-base));
+  border-left: 5px solid color-mix(in oklab, var(--c) 78%, var(--ink-base) 18%);
 }
-.tl-item.mine:hover, .tl-item.tevent:hover { background: color-mix(in oklab, var(--mine) 55%, var(--surface)); }
+.tl-item.mine:hover, .tl-item.tevent:hover { background: color-mix(in oklab, var(--c) 55%, var(--surface)); }
+/* Outlook and Google events whose names match a class or category */
+.tl-item.event.tagged {
+  background: color-mix(in oklab, var(--c) 34%, var(--surface)); color: color-mix(in oklab, var(--c) 22%, var(--ink-base));
+  border: 1.5px solid color-mix(in oklab, var(--c) 70%, var(--ink-base) 10%);
+}
 
 /* Drag and drop */
 [data-drag] { cursor: grab; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

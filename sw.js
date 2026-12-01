@@ -1,6 +1,6 @@
 // Service worker: keeps the app usable offline and shows push notifications.
 // Bump VERSION whenever app files change so phones pick up the new version.
-const VERSION = 'class-dashboard-v12';
+const VERSION = 'class-dashboard-v13';
 const SHELL = [
   './',
   'index.html',
@@ -18,6 +18,7 @@ const SHELL = [
   'icons/apple-touch-icon-pink.png',
   'js/app.js',
   'js/assistant.js',
+  'js/colors.js',
   'js/command.js',
   'js/components.js',
   'js/config.js',

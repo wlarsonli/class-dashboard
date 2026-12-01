@@ -6,6 +6,7 @@ import { addDays, DOW_LONG, fmtMinutes, fmtRange, fmtTime, MON_LONG, parseYmd, r
 import { DEFAULT_WINDOW, dayLimit, freeGaps, outlookStudy } from '../planner.js';
 import { courseById, liveTasks, state } from '../state.js';
 import { breakOn, busyOn, eventsOn, meetingsOn } from '../term.js';
+import { courseForTitle, eventCourse } from '../colors.js';
 import { esc } from '../util.js';
 
 export const PX = 1.1; // pixels per minute
@@ -56,7 +57,8 @@ export function dayItems(d, now = new Date()) {
     items.push({ kind: 'class', s: minsOf(m.start), e: minsOf(m.end), title: `${m.course.short} ${m.meeting.kind}`, sub: [m.location, m.note].filter(Boolean).join(' · '), color: m.course.color });
   }
   for (const o of eventsOn(d, state)) {
-    items.push({ kind: 'mine', s: o.s, e: o.e, title: o.title, sub: o.weekly ? 'every week' : 'your event', ev: o.ev.id, date: d });
+    const cat = eventCourse(o.ev, o.title);
+    items.push({ kind: 'mine', s: o.s, e: o.e, title: o.title, sub: o.weekly ? 'every week' : 'your event', ev: o.ev.id, date: d, color: cat?.color });
   }
   const attributed = new Map();
   for (const [taskId, list] of outlookStudy(state, now)) for (const v of list) attributed.set(v.uid, taskId);
@@ -72,13 +74,14 @@ export function dayItems(d, now = new Date()) {
     const e = new Date(b.ends_at);
     const forTask = attributed.get(b.uid || String(b.id));
     const t = forTask ? tasks.find((x) => x.id === forTask) : null;
+    const cat = t ? null : courseForTitle(b.title);
     items.push({
-      kind: t ? 'event study' : 'event',
+      kind: t ? 'event study' : cat ? 'event tagged' : 'event',
       s: s < d0 ? 0 : minsOf(s),
       e: e >= d1 ? 1440 : minsOf(e),
       title: b.title,
       sub: t ? `Counts toward ${t.title}` : b.location || (b.source === 'google' ? 'Google Calendar' : 'Outlook'),
-      color: t ? courseById(t.course_id)?.color : null,
+      color: t ? courseById(t.course_id)?.color : cat?.color || null,
     });
   }
   for (const t of tasks) {

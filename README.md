@@ -38,6 +38,13 @@ in with their own account and sees only their own classes and tasks (see **Addin
   classes can't be dragged, since they come from Outlook and your class schedule.
 - **Plan → Week:** Monday–Sunday at a glance, with how much work each day holds. Drag a day's work to
   another day.
+- **Calendar colors:** every class and category (Classes page, **+ Category**) has a color you choose.
+  - Homework and other tasks use their class's or category's color.
+  - Your events (like track practice) take the category you pick in their editor, or, on Automatic, a
+    category whose name or words appear in the event's name.
+  - Outlook and Google events get a color the same automatic way, from a category's words (like
+    "meeting, advising" for a Meetings category) or a class's short name ("Math office hours").
+  - Each class or category lists its words under **Words that mean this**; quick-add uses them too.
 - **Exam study plans:** exams get a set amount of study every day before them. The defaults are:
   - Finals: 2 hours a day for 7 days
   - Midterms: 2 hours a day for 5 days

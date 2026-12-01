@@ -1,4 +1,5 @@
 // Pop-up editors: tasks, classes, and the "move this work session" menu.
+import { courseForTitle } from './colors.js';
 import { TYPE_LABEL } from './components.js';
 import { addDays, atTime, DOW, fmtDate, fmtMinutes, fmtRange, hhmm, parseYmd, relDay, ymd } from './dates.js';
 import { estimateOf, planAndSchedule, studyDays, studyPlanOf } from './planner.js';
@@ -457,6 +458,16 @@ export function openBlockMenu(taskId, date, start) {
 }
 
 /** Tap one of your events: rename it, change its time or the days it repeats, skip a day, or delete it. */
+/** Choices for an event's category: automatic, then your categories, then your classes. */
+function categoryOptions(ev) {
+  const auto = courseForTitle(ev.title);
+  const live = state.courses.filter((c) => !c.archived);
+  const opt = (c) => `<option value="${esc(c.id)}"${ev.course_id === c.id ? ' selected' : ''}>${esc(c.kind === 'class' ? c.short || c.name : c.name)}</option>`;
+  const group = (label, list) => (list.length ? `<optgroup label="${label}">${list.map(opt).join('')}</optgroup>` : '');
+  return `<option value=""${ev.course_id ? '' : ' selected'}>Automatic${auto ? ` (now ${esc(auto.kind === 'class' ? auto.short || auto.name : auto.name)})` : ''}</option>
+    ${group('Categories', live.filter((c) => c.kind === 'category'))}${group('Classes', live.filter((c) => c.kind === 'class'))}`;
+}
+
 export function openEventMenu(id, date) {
   const ev = eventById(id);
   if (!ev) return;
@@ -477,6 +488,8 @@ export function openEventMenu(id, date) {
         </div>
         <fieldset class="field"><legend>Repeat every week on</legend>${dayChecks(ev.days || [])}</fieldset>
         <label class="field inline"><span>Until</span><input type="date" name="until" value="${esc(ev.until || termEnd)}"></label>
+        <label class="field"><span>Category (its color on your calendar)</span><select name="course_id">${categoryOptions(ev)}</select></label>
+        <p class="hint">Make categories with any color on the Classes page (+ Category). “Automatic” uses a category whose name or words appear in this event's name.</p>
         <p class="hint">${weekly ? `You opened ${esc(fmtDate(parseYmd(date), { long: true }))}. “Just this day” changes only its time; “Every week” changes them all.` : 'The planner keeps work out of this time.'}</p>
         <p class="form-error" role="alert" hidden></p>
       </div>
@@ -497,7 +510,7 @@ export function openEventMenu(id, date) {
         if (!s0 || !e0 || e0 <= s0) return showError(form, 'The end time has to be after the start time.');
         const days = readDays(form);
         const next = clone(ev);
-        Object.assign(next, { title, days, until: days.length ? f.until.value || termEnd || null : null });
+        Object.assign(next, { title, days, until: days.length ? f.until.value || termEnd || null : null, course_id: f.course_id.value || null });
         if (!days.length || !weekly) Object.assign(next, { date: f.date.value || ev.date, start_time: s0, end_time: e0 });
         if (weekly && days.length) {
           next.date = f.date.value || ev.date;
@@ -582,7 +595,8 @@ export function openCourseEditor(course, { kind = 'class' } = {}) {
       <fieldset class="field class-only"${isClass ? '' : ' hidden'}><legend>Office hours</legend><div class="oh-rows">${(c.office_hours || []).map(ohRow).join('')}</div><button type="button" class="btn small" data-add-oh>+ Add office hours</button></fieldset>
       <fieldset class="field"><legend>Links</legend><div class="link-rows">${(c.links || []).map(linkRow).join('')}</div><button type="button" class="btn small" data-add-link>+ Add a link</button></fieldset>
       <label class="field"><span>Policies and notes</span><textarea name="policies" rows="4">${esc(c.policies || '')}</textarea></label>
-      <label class="field"><span>Extra quick-add nicknames (comma-separated)</span><input name="aliases" value="${esc((c.aliases || []).join(', '))}" placeholder="comp, 141"></label>
+      <label class="field"><span>Words that mean this (comma-separated)</span><input name="aliases" value="${esc((c.aliases || []).join(', '))}" placeholder="${isClass ? 'comp, 141' : 'practice, meet'}"></label>
+      <p class="hint">Quick-add uses these, and anything on your calendar (including Outlook and Google events) whose name has one of these words, or ${isClass ? "this class's short name or code" : "this category's name"}, shows in this color.</p>
       <label class="check-inline"><input type="checkbox" name="archived"${c.archived ? ' checked' : ''}> Archive (hide from the dashboard)</label>
       <p class="form-error" role="alert" hidden></p>
     </div>

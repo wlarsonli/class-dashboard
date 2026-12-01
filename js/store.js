@@ -62,6 +62,7 @@ export const COLS = {
   // Events you add in the app. Weekly ones repeat on `days` from `date` through `until`.
   events: {
     id: null, title: '', date: null, start_time: '17:00', end_time: '18:00', days: [], until: null, skip: [], moved: {},
+    course_id: null, // the class or category it belongs to (null: picked from its name)
   },
 };
 

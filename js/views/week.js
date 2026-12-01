@@ -3,6 +3,7 @@ import { addDays, atTime, dayDiff, DOW, fmtDate, fmtMinutes, fmtTime, MON, parse
 import { dayLimit, isStudyBlock, loadByDay, makeCapacity, workloadWarnings } from '../planner.js';
 import { courseById, liveTasks, state } from '../state.js';
 import { breakOn, busyOn, eventsOn, meetingsOn } from '../term.js';
+import { courseForTitle, eventCourse } from '../colors.js';
 import { esc } from '../util.js';
 
 const color = (t) => esc(courseById(t.course_id)?.color || 'var(--accent)');
@@ -78,11 +79,11 @@ export function renderWeek() {
         })),
         ...mine.map((o) => ({
           at: o.s,
-          html: `<li class="mine"><span>${esc(fmtTime(atTime(d, o.start)))}</span><button type="button" class="mine-link" data-action="event" data-ev="${o.ev.id}" data-date="${d}">${esc(o.title)}</button></li>`,
+          html: `<li class="mine"><span>${esc(fmtTime(atTime(d, o.start)))}</span><button type="button" class="mine-link"${(() => { const c = eventCourse(o.ev, o.title); return c ? ` style="--c:${esc(c.color)}"` : ''; })()} data-action="event" data-ev="${o.ev.id}" data-date="${d}">${esc(o.title)}</button></li>`,
         })),
         ...events.map((b) => ({
           at: minsOf(new Date(b.starts_at)),
-          html: `<li title="${esc(b.location || '')}"><span>${esc(fmtTime(new Date(b.starts_at)))}</span><em>${esc(b.title)}</em></li>`,
+          html: `<li title="${esc(b.location || '')}"><span>${esc(fmtTime(new Date(b.starts_at)))}</span>${(() => { const c = courseForTitle(b.title); return c ? `<em class="tagged" style="--c:${esc(c.color)}">` : '<em>'; })()}${esc(b.title)}</em></li>`,
         })),
       ]
         .sort((x, y) => x.at - y.at)
