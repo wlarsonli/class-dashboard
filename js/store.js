@@ -18,7 +18,8 @@ export function defaultSettings() {
     feed: { events: true, work: true }, // what the Outlook calendar link shows besides deadlines
     planner_version: 0,
     theme: 'auto',
-    timezone: 'America/Chicago',
+    palette: 'lavender', // the color scheme: 'lavender' or 'pink'
+    timezone: 'America/Chicago', // kept in step with your device, so alerts and feeds use your local time
   };
 }
 
@@ -328,7 +329,7 @@ class SupabaseStore {
 
   async saveIntegrations(patch) {
     const body = { user_id: this.user.id };
-    for (const k of ['canvas_feed_url', 'outlook_feed_url']) if (patch[k] !== undefined) body[k] = patch[k];
+    for (const k of ['canvas_feed_url', 'outlook_feed_url', 'google_feed_url', 'learning_suite_feeds']) if (patch[k] !== undefined) body[k] = patch[k];
     this.ok(await this.sb.from('integrations').upsert(body));
   }
 

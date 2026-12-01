@@ -194,7 +194,7 @@ export function openTaskEditor(task, prefill = {}) {
       <fieldset class="field"><legend>Work sessions</legend>
         <div class="plan-rows">${futurePlan.map(sessionRow).join('') || '<p class="hint plan-empty">Once the task has a due date, the planner picks days for you.</p>'}</div>
         <div class="row-gap"><button type="button" class="btn small" data-add-session>+ Add a session</button><button type="button" class="btn small" data-suggest>Suggest days and times</button></div>
-        <p class="hint">Leave the time empty and the planner fits the session around your classes and Outlook events.</p>
+        <p class="hint">Leave the time empty and the planner fits the session around your classes and calendar events.</p>
       </fieldset>
       <fieldset class="field"><legend>Steps</legend>
         <ul class="sub-rows">${(t.subtasks || []).map(subRow).join('')}</ul>

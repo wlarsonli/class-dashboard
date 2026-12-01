@@ -107,24 +107,44 @@ function connectionsCard(cloud) {
   const i = state.integrations || {};
   const feed = cloud ? store.calendarUrl(i) : '';
   const last = i.last_sync_at ? `Last checked ${fmtDate(new Date(i.last_sync_at))}, ${fmtTime(new Date(i.last_sync_at))}${i.last_sync_status ? `: ${i.last_sync_status}` : ''}` : '';
+  // Saved Learning Suite classes, plus two empty rows for more.
+  const ls = [...(i.learning_suite_feeds || []).filter((f) => f?.url), {}, {}];
+  const lsRows = ls
+    .map(
+      (f, n) => `<div class="ls-row">
+        <input type="text" name="ls_name_${n}" value="${esc(f.name || '')}" placeholder="Class, like REL A 121" aria-label="Learning Suite class ${n + 1}">
+        <input type="url" name="ls_url_${n}" value="${esc(f.url || '')}" placeholder="Its Learning Suite link" aria-label="Learning Suite link ${n + 1}" spellcheck="false">
+      </div>`,
+    )
+    .join('');
   return section(
-    'Canvas and Outlook',
+    'Calendars and courses',
     `<form data-form="connections" class="stack-sm">
-      <label class="field"><span>Canvas calendar feed</span><input type="url" name="canvas_feed_url" value="${esc(i.canvas_feed_url || '')}" placeholder="https://canvas.uchicago.edu/feeds/calendars/….ics" spellcheck="false"></label>
+      <label class="field"><span>Canvas calendar feed</span><input type="url" name="canvas_feed_url" value="${esc(i.canvas_feed_url || '')}" placeholder="https://…/feeds/calendars/….ics" spellcheck="false"></label>
+      <p class="hint">In Canvas, open <em>Calendar</em> and choose <em>Calendar Feed</em> (bottom right). Classes you haven't added yet appear on their own.</p>
+      <fieldset class="field"><legend>Learning Suite, one link per class</legend>${lsRows}</fieldset>
+      <p class="hint">In Learning Suite, open a class, go to <em>Schedule</em>, choose <em>Get iCalendar Feed</em>, and copy the link. Learning Suite updates it once a day. Save to get more empty rows.</p>
       <label class="field"><span>Outlook calendar (published ICS link)</span><input type="url" name="outlook_feed_url" value="${esc(i.outlook_feed_url || '')}" placeholder="https://outlook.office365.com/owa/calendar/…/calendar.ics" spellcheck="false"></label>
-      <p class="hint">Keep both links private: anyone who has them can see that calendar. ${cloud ? 'The dashboard checks them every 15 minutes.' : 'They start syncing once the dashboard is online.'}</p>
+      <p class="hint">In Outlook on the web: <em>Settings → Calendar → Shared calendars → Publish a calendar</em>. Pick your calendar and <em>Can view all details</em>, then copy the ICS link.</p>
+      <label class="field"><span>Google Calendar (secret iCal address)</span><input type="url" name="google_feed_url" value="${esc(i.google_feed_url || '')}" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" spellcheck="false"></label>
+      <p class="hint">In Google Calendar on a computer: <em>Settings</em>, click your calendar under <em>Settings for my calendars</em>, and copy <em>Secret address in iCal format</em> (under <em>Integrate calendar</em>).</p>
+      <p class="hint">Keep these links private: anyone who has one can see that calendar. ${cloud ? 'The dashboard checks them every 15 minutes.' : 'They start syncing once the dashboard is online.'}</p>
       <div class="row-gap"><button class="btn btn-primary" type="submit">Save links</button>${cloud ? '<button class="btn" type="button" data-action="sync-now">Sync now</button>' : ''}</div>
       ${last ? `<p class="hint">${esc(last)}</p>` : ''}
     </form>
     ${
       feed
         ? `<div class="feed">
-            <p><strong>Your dashboard in Outlook.</strong> In Outlook on the web, open Calendar, choose <em>Add calendar</em> → <em>Subscribe from web</em>, and paste this link:</p>
+            <p><strong>Your dashboard in your calendar.</strong> Copy this link, then add it as a subscribed calendar:</p>
             <div class="copy-row"><input readonly value="${esc(feed)}" aria-label="Dashboard calendar link" spellcheck="false"><button class="btn" type="button" data-action="copy" data-copy="${esc(feed)}">Copy</button></div>
+            <ul class="hint feed-how">
+              <li>Outlook on the web: <em>Calendar → Add calendar → Subscribe from web</em>.</li>
+              <li>Google Calendar on a computer: <em>Other calendars → + → From URL</em>.</li>
+            </ul>
             <p class="hint">It shows your deadlines and exams, and also:</p>
             <label class="toggle"><input type="checkbox" data-setting="feed" name="feed_events"${checked(state.settings.feed?.events !== false)}> Your events, like basketball</label>
             <label class="toggle"><input type="checkbox" data-setting="feed" name="feed_work"${checked(state.settings.feed?.work !== false)}> Your planned work blocks</label>
-            <p class="hint">Outlook refreshes subscribed calendars every few hours, so changes can take a while to show up there. Work blocks are as of the last time you opened the dashboard.</p>
+            <p class="hint">Outlook refreshes subscribed calendars every few hours and Google can take up to a day, so changes take a while to show up there. Work blocks are as of the last time you opened the dashboard.</p>
           </div>`
         : ''
     }`,
@@ -146,10 +166,14 @@ function dataCard(cloud) {
 
 function appearanceCard() {
   const t = state.settings.theme;
-  const opt = (v, l) => `<option value="${v}"${t === v ? ' selected' : ''}>${l}</option>`;
+  const c = state.settings.palette || 'lavender';
+  const opt = (cur) => (v, l) => `<option value="${v}"${cur === v ? ' selected' : ''}>${l}</option>`;
   return section(
     'Appearance',
-    `<label class="field inline"><span>Theme</span><select data-setting="theme">${opt('auto', 'Match my device')}${opt('light', 'Light')}${opt('dark', 'Dark')}</select></label>`,
+    `<div class="stack-sm">
+      <label class="field inline"><span>Theme</span><select data-setting="theme">${opt(t)('auto', 'Match my device')}${opt(t)('light', 'Light')}${opt(t)('dark', 'Dark')}</select></label>
+      <label class="field inline"><span>Color</span><select data-setting="palette">${opt(c)('lavender', 'Lavender')}${opt(c)('pink', 'Pink')}</select></label>
+    </div>`,
   );
 }
 

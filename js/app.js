@@ -35,8 +35,11 @@ const viewFromHash = () => {
 function applyTheme() {
   const pref = state.settings.theme || 'auto';
   const dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const pink = state.settings.palette === 'pink';
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#1d1a26' : '#fbf7f3');
+  if (pink) document.documentElement.dataset.palette = 'pink';
+  else delete document.documentElement.dataset.palette;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? (pink ? '#211820' : '#1d1a26') : pink ? '#fdf6f8' : '#fbf7f3');
 }
 
 // While you're typing in a settings field, background refreshes wait instead of redrawing the page.
@@ -293,7 +296,7 @@ const ACTIONS = {
     toast('Test sent. It should show up in a few seconds.');
   },
   'sync-now': async () => {
-    toast('Checking Canvas and Outlook…');
+    toast('Checking your calendars…');
     const r = await store.invoke('sync', {});
     await refresh();
     toast(r?.summary || 'Synced.');
@@ -401,11 +404,19 @@ const FORMS = {
     toast('Term dates saved.');
   },
   async connections(fd) {
+    const ls = [];
+    for (let i = 0; fd.has(`ls_url_${i}`); i++) {
+      const url = String(fd.get(`ls_url_${i}`) || '').trim();
+      const name = String(fd.get(`ls_name_${i}`) || '').trim();
+      if (url) ls.push({ name: name || `Learning Suite course ${ls.length + 1}`, url });
+    }
     await saveIntegrations({
       canvas_feed_url: String(fd.get('canvas_feed_url') || '').trim(),
       outlook_feed_url: String(fd.get('outlook_feed_url') || '').trim(),
+      google_feed_url: String(fd.get('google_feed_url') || '').trim(),
+      learning_suite_feeds: ls,
     });
-    toast('Links saved.');
+    toast('Links saved. Tap Sync now to pull them in.');
   },
 };
 
@@ -442,6 +453,7 @@ document.addEventListener('change', async (e) => {
       state.filter[t.dataset.filter] = t.value;
       rerender();
     } else if (t.dataset?.setting === 'theme') await saveSettings({ theme: t.value });
+    else if (t.dataset?.setting === 'palette') await saveSettings({ palette: t.value });
     else if (t.dataset?.setting === 'feed') {
       const box = (n) => !!t.closest('.feed')?.querySelector(`[name=${n}]`)?.checked;
       await saveSettings({ feed: { events: box('feed_events'), work: box('feed_work') } });
@@ -454,7 +466,7 @@ document.addEventListener('change', async (e) => {
 
 // Drag and drop on the Plan tab (see drag.js).
 const LOCKED = {
-  outlook: 'This comes from Outlook. Move it there, and your plan catches up within 15 minutes.',
+  outlook: 'This comes from your Outlook or Google calendar. Move it there, and your plan catches up within 15 minutes.',
   class: 'Classes come from your schedule. If one is cancelled, tell the planner, like “no math class tuesday”.',
   exam: "Exam times come from your class. Tap the exam if its date changed.",
 };

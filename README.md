@@ -1,11 +1,12 @@
 # Class Dashboard
 
 A soft-pastel dashboard for classes, deadlines, and a weekly work plan. It runs as a web app on your
-laptop and iPhone (added to the Home Screen) and syncs between them through Supabase.
+laptop and iPhone (added to the Home Screen) and syncs between them through Supabase. Each person signs
+in with their own account and sees only their own classes and tasks (see **Adding someone** below).
 
 **Live:** https://wlarsonli.github.io/class-dashboard/
 · Supabase project `jiubqvyadpqyaksttvdl` (us-east-2)
-· Jobs: Canvas and Outlook sync every 15 minutes, notifications every 15 minutes
+· Jobs: calendar sync (Canvas, Learning Suite, Outlook, Google Calendar) every 15 minutes, notifications every 15 minutes
 
 - **Today:** overdue and due-today items, work planned for today, the next 7 days, today's classes and
   Outlook events, countdowns to exams and big deadlines, and a term progress bar.
@@ -47,8 +48,17 @@ laptop and iPhone (added to the Home Screen) and syncs between them through Supa
   classes), links, policies, and progress.
 - **Tasks:** everything, with search and filters.
 - **Smart quick-add:** type `cs hw7 fri 6pm ~3h !` and it fills in the class, due date, time needed, and priority.
+- **Connections (Settings → Calendars and courses):**
+  - **Canvas** calendar feed: assignments and due dates. A Canvas course the dashboard doesn't have yet
+    (like next term's classes) is added as a class with its own color.
+  - **Learning Suite** (BYU): one schedule link per class, from the class's Schedule → Get iCalendar Feed.
+    Assignments and exams become tasks due at 11:59 pm that day; class days, holidays, and devotionals are
+    skipped. Learning Suite only updates these links once a day.
+  - **Outlook** (published ICS link) and **Google Calendar** (secret iCal address): busy times the planner
+    works around.
+- **Appearance:** light or dark, and a Lavender or Pink color scheme, chosen per person.
 - **Background jobs:**
-  - A Canvas and Outlook sync every 15 minutes. The app also syncs when you open it.
+  - A sync of every connection above every 15 minutes. The app also syncs when you open it.
   - A 7:30 am rundown that includes today's work blocks and their times.
   - A 3 pm reminder about work still ahead today.
   - A calendar feed that Outlook can subscribe to: your deadlines and exams, your own events, and your
@@ -106,6 +116,21 @@ everything in that browser. Use **Settings → Import a file** to load `private/
    - Go to Settings → **Turn on notifications**. This needs iOS 16.4 or newer.
 8. **Outlook:** copy the deadline calendar link from Settings, then in Outlook on the web choose
    **Add calendar → Subscribe from web**.
+
+## Adding someone
+
+A friend can have their own dashboard on the same site:
+
+1. In Supabase, turn on **Authentication → Sign In / Providers → Allow new users to sign up**.
+2. They open the site, choose **Create your account**, and pick their own email and password.
+3. Turn sign-ups off again right away, so strangers can't make accounts.
+4. They connect their links in **Settings → Calendars and courses** and tap **Sync now**. Their classes
+   appear from Canvas and Learning Suite. They can pick a color under **Settings → Appearance**.
+5. On an iPhone: open the site in Safari, **Share → Add to Home Screen**, then turn on notifications in Settings.
+
+Things they should know: as the owner of the Supabase project you can see everyone's data there, and
+everyone shares one free AI allowance (about 40–80 questions a day in total). Time zones follow each
+person's device.
 
 ## Privacy
 

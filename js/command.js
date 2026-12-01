@@ -670,7 +670,7 @@ export function interpret(text, { state, now = new Date(), date = null } = {}) {
       return { kind: 'skip-work', t, date: day, chips: [t.type === 'exam' ? 'Skip studying' : 'Skip', taskName(t, state), say(day)] };
     }
     const outlook = busyOn(target, state).find((b) => tokens(b.title).some((w) => tokens(rest).includes(w)));
-    if (outlook) return err(`“${outlook.title}” comes from Outlook. Change it there and your plan catches up within 15 minutes.`);
+    if (outlook) return err(`“${outlook.title}” comes from ${outlook.source === 'google' ? 'Google Calendar' : 'Outlook'}. Change it there and your plan catches up within 15 minutes.`);
     if (!hasTime) return err("I couldn't find that. Use the name of one of your events or tasks, like “skip math study today”.");
   }
 

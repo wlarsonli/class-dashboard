@@ -64,6 +64,12 @@ export async function refresh({ silent = false } = {}) {
     if (!silent) toast(snap ? "You're offline. Showing your last saved copy." : `Couldn't load your data: ${err.message || err}`);
   }
   state.ready = true;
+  // The server sends alerts and builds your calendar feed in your time zone, so keep it in step with this device.
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (tz && store.mode === 'cloud' && !state.offline && state.settings.timezone !== tz) {
+    state.settings = mergeSettings({ ...state.settings, timezone: tz });
+    await persist(() => store.saveSettings(state.settings));
+  }
   if (!state.offline && (state.settings.planner_version || 0) < PLANNER_VERSION && state.tasks.length) {
     // The planner changed: re-plan everything once (blocks you placed yourself stay put).
     await autoPlan('rebalance');
@@ -75,11 +81,15 @@ export async function refresh({ silent = false } = {}) {
   rerender();
 }
 
-/** Pulls fresh Canvas and Outlook data if the last sync is more than 15 minutes old. */
+/** True when any calendar or course link is saved. */
+export const hasLinks = (i = state.integrations || {}) =>
+  !!(i.canvas_feed_url || i.outlook_feed_url || i.google_feed_url || (i.learning_suite_feeds || []).some((f) => f?.url));
+
+/** Pulls fresh Canvas, Learning Suite, Outlook, and Google Calendar data if the last sync is more than 15 minutes old. */
 export async function syncIfStale() {
   if (store.mode !== 'cloud' || state.offline) return;
   const last = state.integrations?.last_sync_at ? new Date(state.integrations.last_sync_at) : null;
-  if (!(state.integrations?.canvas_feed_url || state.integrations?.outlook_feed_url)) return;
+  if (!hasLinks()) return;
   if (last && Date.now() - last < 15 * 60000) return;
   try {
     await store.invoke('sync', {});
@@ -942,6 +952,8 @@ export function exportData() {
     integrations: {
       canvas_feed_url: state.integrations.canvas_feed_url || '',
       outlook_feed_url: state.integrations.outlook_feed_url || '',
+      google_feed_url: state.integrations.google_feed_url || '',
+      learning_suite_feeds: state.integrations.learning_suite_feeds || [],
     },
   };
   download(`class-dashboard-backup-${ymd(new Date())}.json`, JSON.stringify(data, null, 2));

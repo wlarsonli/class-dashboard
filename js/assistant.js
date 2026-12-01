@@ -64,14 +64,14 @@ export function buildContext(now = new Date()) {
     for (const o of eventsOn(d, state)) rows.push([o.s, `${span(o.s, o.e)} event ${shortId('E', o.ev.id)}: ${o.title}${o.weekly ? ' (weekly)' : ''}`]);
     for (const b of busyOn(d, state)) {
       if (b.all_day) {
-        rows.push([-1, `all day, Outlook: ${oneLine(b.title, 60)}`]);
+        rows.push([-1, `all day, ${b.source === 'google' ? 'Google Calendar' : 'Outlook'}: ${oneLine(b.title, 60)}`]);
         continue;
       }
       const bs = new Date(b.starts_at);
       const be = new Date(b.ends_at);
       const s0 = ymd(bs) < d ? 0 : minsOf(bs);
       const e0 = ymd(be) > d ? 1440 : minsOf(be);
-      rows.push([s0, `${span(s0, e0)} Outlook: ${oneLine(b.title, 60)}`]);
+      rows.push([s0, `${span(s0, e0)} ${b.source === 'google' ? 'Google Calendar' : 'Outlook'}: ${oneLine(b.title, 60)}`]);
     }
     for (const t of tasks) {
       if (t.due_at && ymd(new Date(t.due_at)) === d) {

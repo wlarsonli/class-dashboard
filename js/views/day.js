@@ -77,7 +77,7 @@ export function dayItems(d, now = new Date()) {
       s: s < d0 ? 0 : minsOf(s),
       e: e >= d1 ? 1440 : minsOf(e),
       title: b.title,
-      sub: t ? `Counts toward ${t.title}` : b.location || 'Outlook',
+      sub: t ? `Counts toward ${t.title}` : b.location || (b.source === 'google' ? 'Google Calendar' : 'Outlook'),
       color: t ? courseById(t.course_id)?.color : null,
     });
   }

@@ -10,11 +10,11 @@ import { dayItems } from './day.js';
 function welcome() {
   return `<div class="page-head"><div><p class="eyebrow">Welcome</p><h1>Let's set up your dashboard</h1></div></div>
   <section class="card welcome">
-    <p>Import a starter or backup file, or add your classes yourself.</p>
+    <p>Connect Canvas, Learning Suite, and your calendars in Settings, and your classes and assignments fill in on their own. You can also add classes yourself or import a starter file.</p>
     <div class="row-gap">
-      <label class="btn btn-primary">Import a file<input type="file" accept="application/json,.json" data-import hidden></label>
+      <a class="btn btn-primary" href="#settings">Connect your calendars</a>
       <button class="btn" type="button" data-action="new-course" data-kind="class">Add a class</button>
-      <button class="btn" type="button" data-action="new-task">Add a task</button>
+      <label class="btn">Import a file<input type="file" accept="application/json,.json" data-import hidden></label>
     </div>
   </section>`;
 }
